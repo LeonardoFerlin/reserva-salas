@@ -2,10 +2,7 @@ using System.Globalization;
 
 namespace ReservaSalas.Interface;
 
-/// <summary>
-/// Centraliza a leitura de dados do console: prompts, TryParse, senha sem eco
-/// e pausa entre telas. Menu e MenuUsuarios compartilham o mesmo comportamento.
-/// </summary>
+//Leitura de dados do console: prompts, validação e senha sem eco
 public static class EntradaConsole
 {
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("pt-BR");
@@ -30,10 +27,6 @@ public static class EntradaConsole
         return texto.Trim();
     }
 
-    /// <summary>
-    /// Lê um texto aceitando vazio: se o usuário só pressionar Enter,
-    /// devolve o valor padrão (usado na edição, para manter o valor atual).
-    /// </summary>
     public static string LerTextoComPadrao(string rotulo, string padrao)
     {
         Console.Write(rotulo);
@@ -42,7 +35,6 @@ public static class EntradaConsole
         return string.IsNullOrWhiteSpace(texto) ? padrao : texto.Trim();
     }
 
-    /// <summary>Lê um texto opcional: Enter (ou EOF) devolve null.</summary>
     public static string? LerTextoOpcional(string rotulo)
     {
         Console.Write(rotulo);
@@ -179,10 +171,6 @@ public static class EntradaConsole
         return data;
     }
 
-    /// <summary>
-    /// Enter mantém o valor atual; "0" limpa o filtro; qualquer outro texto
-    /// é interpretado como data/hora.
-    /// </summary>
     public static DateTime? LerDataHoraOuManter(string rotulo, DateTime? atual)
     {
         Console.Write(rotulo);
@@ -211,8 +199,7 @@ public static class EntradaConsole
     {
         Console.Write(rotulo);
 
-        // Quando a entrada vem de um arquivo/pipe (testes automatizados),
-        // não há console interativo para ler tecla por tecla.
+        // Em pipe/teste não há teclado interativo; lê a linha normalmente.
         if (Console.IsInputRedirected)
         {
             return Console.ReadLine() ?? string.Empty;
@@ -251,7 +238,7 @@ public static class EntradaConsole
 
     public static void Pausar()
     {
-        // Em execução não interativa (pipe), não bloqueia esperando Enter.
+        // Em execução não interativa, não bloqueia esperando Enter.
         if (Console.IsInputRedirected)
         {
             return;

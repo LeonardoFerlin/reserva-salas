@@ -3,11 +3,7 @@ using ReservaSalas.Servicos;
 
 namespace ReservaSalas.Interface;
 
-/// <summary>
-/// Telas de cadastro, listagem, edição e remoção de clientes (usuários).
-/// As exceções de negócio são tratadas aqui para que um erro em um formulário
-/// volte ao submenu, sem derrubar a sessão nem o programa.
-/// </summary>
+//Cadastro, listagem, edição e remoção de clientes
 public class MenuUsuarios
 {
     private readonly UsuarioService _usuarios;
@@ -206,7 +202,7 @@ public class MenuUsuarios
         var alvo = _usuarios.BuscarPorId(usuarioId)
             ?? throw new ArgumentException("Cliente não encontrado.");
 
-        // Regra antecipada na tela, além da validação no serviço.
+        // Regra repetida na tela para dar a mensagem antes de chamar o serviço.
         if (alvo.UsuarioId == usuarioAtual.UsuarioId)
         {
             throw new InvalidOperationException("Você não pode remover o próprio cliente logado.");

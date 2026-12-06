@@ -4,10 +4,7 @@ using ReservaSalas.Servicos;
 
 namespace ReservaSalas.Nuvem;
 
-/// <summary>
-/// Login via Supabase Auth. Mantém o mesmo contrato do login local para que o
-/// Menu não saiba de onde o usuário veio.
-/// </summary>
+//Login via Supabase Auth mantendo o mesmo contrato do login local
 public sealed class SupabaseAutenticacaoService : IAutenticacaoService
 {
     private readonly SupabaseAuth _auth;
@@ -31,10 +28,12 @@ public sealed class SupabaseAutenticacaoService : IAutenticacaoService
             var authId = _auth.Entrar(login, senha);
             var usuario = _usuarios.BuscarPorAuthId(authId);
 
+            // O Auth pode autenticar sem profile; o erro deixa claro o que falta.
             return usuario ?? throw new SupabaseException(
                 "Login autenticado, mas o perfil correspondente não existe no Supabase. " +
                 "Crie o registro em profiles para este usuário.");
         }
+        // 400/401 = credenciais inválidas; o menu mostra a mesma mensagem do modo local.
         catch (SupabaseException ex) when (ex.Status is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized)
         {
             return null;

@@ -4,13 +4,10 @@ using ReservaSalas.Dominio;
 
 namespace ReservaSalas.Persistencia;
 
-/// <summary>
-/// Implementação ADO.NET das reservas sobre SQLite.
-/// Datas são gravadas como TEXT no formato ISO 8601 (RN03) e o conflito de
-/// horário é resolvido por uma única instrução INSERT ... WHERE NOT EXISTS (RN05).
-/// </summary>
+//Reservas no SQLite; a checagem de conflito e o INSERT acontecem na mesma instrução
 public class ReservaSqlite : IReservaRepositorio
 {
+    //mantém a ordenação e a comparação corretas como texto.
     private const string FormatoData = "yyyy-MM-dd HH:mm:ss";
 
     private readonly string _conexao;
@@ -118,6 +115,7 @@ public class ReservaSqlite : IReservaRepositorio
         return reader.Read() ? Mapear(reader) : null;
     }
 
+    // Consultar antes de gravar no insert.
     public long? Inserir(long salaId, long usuarioId, DateTime inicio, DateTime fim, int participantes)
     {
         using var con = new SqliteConnection(_conexao);

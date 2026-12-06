@@ -2,10 +2,7 @@ using ReservaSalas.Dominio;
 
 namespace ReservaSalas.Servicos;
 
-/// <summary>
-/// Filtragem e ordenação puramente em memória. Não conhece SQLite nem console,
-/// por isso pode ser reutilizada pela tela, por um teste ou por outro repositório.
-/// </summary>
+//Filtra e ordena reservas em memória, sem depender do banco
 public static class FiltroReservas
 {
     public static List<Reserva> Filtrar(

@@ -1,8 +1,6 @@
 namespace ReservaSalas.Dominio;
 
-/// <summary>
-/// Sala de reunião do catálogo, compartilhada por todos os usuários (RN06).
-/// </summary>
+//Sala do catálogo, compartilhada entre os usuários
 public record Sala(
     long SalaId,
     string Nome,

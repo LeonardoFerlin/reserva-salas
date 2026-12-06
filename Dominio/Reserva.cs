@@ -1,9 +1,6 @@
 namespace ReservaSalas.Dominio;
 
-/// <summary>
-/// Reserva de uma sala por um usuário, em um intervalo de tempo.
-/// Nasce com <see cref="StatusReserva.Pendente"/> e é confirmada pelo dono.
-/// </summary>
+//Reserva de uma sala em um intervalo; nasce pendente e é confirmada pelo dono
 public record Reserva(
     long ReservaId,
     long SalaId,

@@ -2,11 +2,7 @@ using Microsoft.Data.Sqlite;
 
 namespace ReservaSalas.Persistencia;
 
-/// <summary>
-/// Monta a connection string do SQLite.
-/// O modo ReadWrite (RN10) exige que o arquivo já exista: a aplicação nunca
-/// cria o banco silenciosamente. A criação é feita uma única vez pelo DbBootstrap.
-/// </summary>
+//Connection strings do SQLite; o modo normal exige que o arquivo já exista
 public static class Conexao
 {
     public static string Criar(string arquivo)
@@ -22,9 +18,7 @@ public static class Conexao
         return builder.ToString();
     }
 
-    /// <summary>
-    /// Usada somente pelo bootstrap: ReadWriteCreate cria o arquivo se ele não existir.
-    /// </summary>
+    //Usado apenas pelo bootstrap, que pode criar o arquivo.
     public static string CriarParaEscrita(string arquivo)
     {
         var builder = new SqliteConnectionStringBuilder

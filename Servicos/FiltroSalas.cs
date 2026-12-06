@@ -2,9 +2,7 @@ using ReservaSalas.Dominio;
 
 namespace ReservaSalas.Servicos;
 
-/// <summary>
-/// Filtro puro do catálogo de salas por capacidade, localização e valor.
-/// </summary>
+//Filtro do catálogo por capacidade, localização e valor máximo
 public static class FiltroSalas
 {
     public static List<Sala> Filtrar(

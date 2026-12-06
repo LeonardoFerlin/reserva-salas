@@ -5,11 +5,7 @@ using System.Text.Json;
 
 namespace ReservaSalas.Nuvem;
 
-/// <summary>
-/// Cliente HTTP mínimo para Supabase/PostgREST. Concentra:
-/// timeout, retry com backoff para falhas transitórias, apikey + Bearer JWT,
-/// validação de UUID e leitura de 0/1 registro (equivalente ao maybeSingle).
-/// </summary>
+//Cliente HTTP do Supabase: timeout, retry em falhas transitórias, JWT e leitura de 0/1 registro
 public sealed class SupabaseHttp : IDisposable
 {
     private static readonly JsonSerializerOptions JsonOpcoes = new()
@@ -32,6 +28,7 @@ public sealed class SupabaseHttp : IDisposable
 
     public string? AccessToken { get; set; }
 
+    // As interfaces do domínio são síncronas; a Task é aguardada aqui para não propagar async às telas.
     public JsonElement Enviar(
         HttpMethod metodo,
         string caminho,
@@ -54,6 +51,7 @@ public sealed class SupabaseHttp : IDisposable
     {
         Exception? ultimaFalha = null;
 
+        // Só timeout, 429 e 5xx são repetidos; erros de negócio sobem na primeira resposta.
         for (var tentativa = 1; tentativa <= _opcoes.Tentativas; tentativa++)
         {
             try
@@ -123,6 +121,7 @@ public sealed class SupabaseHttp : IDisposable
             transitoria: true);
     }
 
+    // Equivalente ao maybeSingle do PostgREST: 0 ou 1 registro, nunca uma lista.
     public JsonElement? ObterUm(JsonElement elemento)
     {
         if (elemento.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)

@@ -1,10 +1,6 @@
 namespace ReservaSalas.Interface;
 
-/// <summary>
-/// Tokens visuais do console. Centralizar aqui evita cores e separadores
-/// espalhados pelas telas (equivalente ao Theme/Tokens do Flutter).
-/// Cores só são aplicadas quando a saída é um terminal interativo.
-/// </summary>
+//Cores e separadores do console; cores só são aplicadas em terminal interativo
 public static class Estilo
 {
     public const int LarguraPadrao = 64;

@@ -4,10 +4,7 @@ using ReservaSalas.Dominio;
 
 namespace ReservaSalas.Servicos;
 
-/// <summary>
-/// Lê e grava as preferências em JSON. A gravação é atômica (arquivo temporário
-/// + substituição), para não deixar um JSON pela metade se o processo cair.
-/// </summary>
+//Le e grava as preferencias em JSON, com escrita atomica.
 public class PreferenciasService
 {
     private static readonly JsonSerializerOptions Opcoes = new()
@@ -35,9 +32,9 @@ public class PreferenciasService
             var json = File.ReadAllText(_arquivo);
             return JsonSerializer.Deserialize<Preferencias>(json, Opcoes) ?? Preferencias.Padrao();
         }
+        // Arquivo corrompido ou inacessível não pode impedir o programa de abrir.
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
-            // Preferências corrompidas não podem impedir o aplicativo de abrir.
             return Preferencias.Padrao();
         }
     }
@@ -47,6 +44,7 @@ public class PreferenciasService
         var pasta = Path.GetDirectoryName(_arquivo)!;
         Directory.CreateDirectory(pasta);
 
+        // Grava em .tmp e substitui; se o processo cair, o JSON antigo continua intacto.
         var temporario = _arquivo + ".tmp";
         var json = JsonSerializer.Serialize(preferencias, Opcoes);
 

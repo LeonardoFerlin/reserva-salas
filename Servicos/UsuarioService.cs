@@ -4,10 +4,7 @@ using ReservaSalas.Persistencia;
 
 namespace ReservaSalas.Servicos;
 
-/// <summary>
-/// Regras de negócio do CRUD de clientes (usuários do sistema):
-/// cadastro, listagem, edição e remoção.
-/// </summary>
+// Regras de cadastro, edição e remoção de clientes.
 public class UsuarioService
 {
     private static readonly Regex FormatoLogin =
@@ -35,6 +32,7 @@ public class UsuarioService
 
         var senhaHash = SenhaHelper.Hash(senha);
 
+        // A senha em texto só é usada pela implementação de nuvem; o SQLite grava o hash.
         return _usuarios.Inserir(loginNormalizado, nomeValidado, senha, senhaHash);
     }
 
@@ -48,10 +46,6 @@ public class UsuarioService
         return _usuarios.BuscarPorId(usuarioId);
     }
 
-    /// <summary>
-    /// Atualiza o nome e, quando <paramref name="novaSenha"/> é informada,
-    /// também a senha. Retorna o usuário já atualizado.
-    /// </summary>
     public Usuario Atualizar(long usuarioId, string nome, string? novaSenha)
     {
         var atual = _usuarios.BuscarPorId(usuarioId)
@@ -74,10 +68,6 @@ public class UsuarioService
         return atual with { Nome = nomeValidado, SenhaHash = senhaHash ?? atual.SenhaHash };
     }
 
-    /// <summary>
-    /// Remove um cliente (logicamente). Impede remover o próprio usuário
-    /// logado e clientes com reservas.
-    /// </summary>
     public bool Remover(long usuarioId, long usuarioLogadoId)
     {
         if (usuarioId == usuarioLogadoId)
@@ -88,6 +78,7 @@ public class UsuarioService
         var alvo = _usuarios.BuscarPorId(usuarioId)
             ?? throw new ArgumentException("Cliente não encontrado.");
 
+        // A contagem antecipa a mensagem; o repositório repete a checagem de forma atômica.
         var quantidadeReservas = _reservas.ContarPorUsuario(usuarioId);
 
         if (quantidadeReservas > 0)
@@ -96,8 +87,6 @@ public class UsuarioService
                 $"O cliente {alvo.Nome} possui {quantidadeReservas} reserva(s). Cancele-as antes de removê-lo.");
         }
 
-        // A desativação é atômica no repositório: se surgir uma reserva entre
-        // a contagem acima e o UPDATE, o próprio banco impede a remoção.
         if (!_usuarios.Remover(usuarioId))
         {
             throw new InvalidOperationException(

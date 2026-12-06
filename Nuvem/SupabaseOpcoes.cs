@@ -3,11 +3,7 @@ using ReservaSalas.Persistencia;
 
 namespace ReservaSalas.Nuvem;
 
-/// <summary>
-/// Configuração do Supabase. Lê variáveis de ambiente e, como conveniência
-/// local, um arquivo .env na raiz do projeto (que está no .gitignore).
-/// A chave anônima é pública por natureza; a service_role NUNCA é aceita aqui.
-/// </summary>
+//Configuração do Supabase via ambiente ou .env; recusa a chave service_role em JWT
 public sealed class SupabaseOpcoes
 {
     public required string Url { get; init; }
@@ -19,7 +15,8 @@ public sealed class SupabaseOpcoes
     public int Tentativas { get; init; } = 3;
 
     public static SupabaseOpcoes Carregar()
-    {        var arquivo = LerArquivoEnv();
+    {
+        var arquivo = LerArquivoEnv();
 
         var url = Obter("SUPABASE_URL") ?? arquivo.GetValueOrDefault("SUPABASE_URL");
         var anonKey = Obter("SUPABASE_ANON_KEY") ?? arquivo.GetValueOrDefault("SUPABASE_ANON_KEY");
@@ -56,7 +53,6 @@ public sealed class SupabaseOpcoes
         };
     }
 
-    /// <summary>Modo escolhido por --nuvem, RESERVA_MODO ou .env.</summary>
     public static string Modo()
     {
         var valor = Obter("RESERVA_MODO") ?? LerArquivoEnv().GetValueOrDefault("RESERVA_MODO");
@@ -125,10 +121,7 @@ public sealed class SupabaseOpcoes
         return valores;
     }
 
-    /// <summary>
-    /// Detecta o claim role=service_role em um JWT, evitando que a chave
-    /// administrativa seja usada no aplicativo cliente.
-    /// </summary>
+    // A chave anon é pública; a service_role ignora o RLS e nunca deve ir para o cliente.
     private static bool PareceServiceRole(string chave)
     {
         var partes = chave.Split('.');

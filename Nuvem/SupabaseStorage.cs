@@ -1,9 +1,6 @@
 namespace ReservaSalas.Nuvem;
 
-/// <summary>
-/// Upload para o Supabase Storage. O bucket "comprovantes" é privado e as
-/// policies deixam cada usuário acessar apenas a própria pasta.
-/// </summary>
+//Upload para o bucket privado de comprovantes
 public sealed class SupabaseStorage
 {
     private readonly SupabaseHttp _http;
@@ -13,17 +10,13 @@ public sealed class SupabaseStorage
         _http = http;
     }
 
-    /// <summary>
-    /// Envia um arquivo para o bucket e devolve o caminho interno salvo.
-    /// O chamador pode usar <paramref name="pasta"/> = auth.uid() para casar
-    /// com a policy de Storage.
-    /// </summary>
     public string Enviar(string bucket, string pasta, string nomeArquivo, string arquivoLocal)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(bucket);
         ArgumentException.ThrowIfNullOrWhiteSpace(pasta);
         ArgumentException.ThrowIfNullOrWhiteSpace(nomeArquivo);
 
+        // O primeiro segmento da pasta precisa ser o auth.uid() para a policy do Storage.
         var caminho = $"{pasta.Trim('/')}/{nomeArquivo.Trim('/')}";
         var contentType = ContentType(arquivoLocal);
 

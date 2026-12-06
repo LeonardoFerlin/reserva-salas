@@ -3,10 +3,6 @@ using ReservaSalas.Dominio;
 
 namespace ReservaSalas.Persistencia;
 
-/// <summary>
-/// Implementação ADO.NET do catálogo de salas sobre SQLite.
-/// ValorHoraCentavos é convertido para decimal na leitura (RN02).
-/// </summary>
 public class SalaSqlite : ISalaRepositorio
 {
     private readonly string _conexao;

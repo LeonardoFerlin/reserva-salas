@@ -3,12 +3,7 @@ using ReservaSalas.Servicos;
 
 namespace ReservaSalas.Interface;
 
-/// <summary>
-/// Estado compartilhado entre as telas. Equivale ao ChangeNotifier/Provider:
-/// guarda as preferências e avisa quem estiver interessado quando algo muda.
-/// O console não redesenha sozinho, então a notificação é usada para recarregar
-/// painéis e listas depois de uma escrita.
-/// </summary>
+//Estado compartilhado entre as telas; notifica quando uma escrita exige recarregar a lista
 public class AppState
 {
     private readonly PreferenciasService _preferenciasService;
@@ -21,7 +16,6 @@ public class AppState
 
     public Preferencias Preferencias { get; }
 
-    /// <summary>Última consulta usada na tela de reservas (estado guardado).</summary>
     public ConsultaReservas ConsultaAtual { get; set; } = new();
 
     public int Versao { get; private set; }

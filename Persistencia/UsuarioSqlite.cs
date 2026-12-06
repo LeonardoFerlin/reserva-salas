@@ -3,9 +3,7 @@ using ReservaSalas.Dominio;
 
 namespace ReservaSalas.Persistencia;
 
-/// <summary>
-/// Implementação ADO.NET do repositório de usuários sobre SQLite.
-/// </summary>
+//Usuários no SQLite; a remoção é lógica e só ocorre sem reservas
 public class UsuarioSqlite : IUsuarioRepositorio
 {
     private readonly string _conexao;
@@ -88,7 +86,7 @@ public class UsuarioSqlite : IUsuarioRepositorio
         con.Open();
 
         using var cmd = con.CreateCommand();
-        // Inclui inativos: o login não deve ser reutilizado por outro cliente.
+        //o login de um cliente removido não pode ser reutilizado.
         cmd.CommandText = "SELECT COUNT(*) FROM Usuario WHERE Login = $login;";
         cmd.Parameters.AddWithValue("$login", login);
 
@@ -120,9 +118,9 @@ public class UsuarioSqlite : IUsuarioRepositorio
         {
             return (long)cmd.ExecuteScalar()!;
         }
+
         catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
         {
-            // 19 = SQLITE_CONSTRAINT (aqui, violação do UNIQUE em Login).
             throw new InvalidOperationException("Já existe um cliente com esse login.");
         }
     }
@@ -149,13 +147,13 @@ public class UsuarioSqlite : IUsuarioRepositorio
         return cmd.ExecuteNonQuery() == 1;
     }
 
+    // Uma única instrução atomica: só desativa se o usuário ainda não tiver reservas.
     public bool Remover(long usuarioId)
     {
         using var con = new SqliteConnection(_conexao);
         con.Open();
 
         using var cmd = con.CreateCommand();
-        // Uma única instrução atômica: só desativa se não houver reservas.
         cmd.CommandText = """
             UPDATE Usuario
             SET Ativo = 0

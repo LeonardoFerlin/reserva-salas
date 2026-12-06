@@ -2,11 +2,7 @@ using ReservaSalas.Persistencia;
 
 namespace ReservaSalas.Servicos;
 
-/// <summary>
-/// Validações de negócio da reserva (RF04, RF05, RF07) antes de tocar no banco.
-/// As mensagens lançadas como ArgumentException/InvalidOperationException são
-/// apresentadas ao usuário pelo Menu.
-/// </summary>
+//Valida a reserva antes de gravar e evita o envio duplicado do mesmo formulário
 public class ReservaService
 {
     private readonly IReservaRepositorio _reservas;
@@ -22,9 +18,7 @@ public class ReservaService
 
     public long Reservar(long usuarioId, long salaId, DateTime inicio, DateTime fim, int participantes)
     {
-        // Prevenção de duplo envio: dois pedidos idênticos em sequência (duplo
-        // clique/Enter) não podem virar duas reservas. Na nuvem, a constraint de
-        // exclusão do Postgres é a segunda barreira.
+        // Duplo clique/Enter em até 5 s com os mesmos dados não pode gerar duas reservas.
         lock (_travaEnvio)
         {
             var agora = DateTime.UtcNow;
@@ -75,6 +69,7 @@ public class ReservaService
                 $"A sala {sala.Nome} comporta no máximo {sala.Capacidade} participantes.");
         }
 
+        // Null cobre tanto o conflito local quanto o 409 da constraint no Supabase.
         var reservaId = _reservas.Inserir(salaId, usuarioId, inicio, fim, participantes);
 
         if (reservaId is null)

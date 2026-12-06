@@ -2,10 +2,7 @@ using ReservaSalas.Dominio;
 
 namespace ReservaSalas.Interface;
 
-/// <summary>
-/// Guarda quem está logado durante a execução. O RF06 limpa o usuário
-/// sem apagar nada do banco.
-/// </summary>
+//Usuário logado durante a execução; sair limpa a sessão sem apagar nada do banco
 public class Sessao
 {
     public Usuario? UsuarioAtual { get; private set; }

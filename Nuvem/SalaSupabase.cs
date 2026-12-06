@@ -3,10 +3,7 @@ using ReservaSalas.Persistencia;
 
 namespace ReservaSalas.Nuvem;
 
-/// <summary>
-/// Catálogo de salas no Supabase. Leitura pública para autenticados; escrita
-/// protegida por RLS (somente ADMIN).
-/// </summary>
+//Salas no Supabase; leitura para usuários autenticados
 public sealed class SalaSupabase : ISalaRepositorio
 {
     private readonly SupabaseHttp _http;

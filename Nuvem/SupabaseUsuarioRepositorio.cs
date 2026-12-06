@@ -4,10 +4,7 @@ using ReservaSalas.Persistencia;
 
 namespace ReservaSalas.Nuvem;
 
-/// <summary>
-/// Repositório de usuários sobre a tabela profiles do Supabase. O login
-/// continua sendo o identificador curto; o vínculo com auth.users é auth_id.
-/// </summary>
+//Perfis no Supabase; login curto no domínio e auth_id como vínculo com auth.users
 public sealed class SupabaseUsuarioRepositorio : IUsuarioRepositorio
 {
     private readonly SupabaseHttp _http;
@@ -60,6 +57,7 @@ public sealed class SupabaseUsuarioRepositorio : IUsuarioRepositorio
 
     public long Inserir(string login, string nome, string senha, string senhaHash)
     {
+        // O cadastro no Auth pode trocar o token; restaura o do admin antes de gravar o profile.
         var tokenAnterior = _http.AccessToken;
         Guid authId;
 
@@ -69,8 +67,6 @@ public sealed class SupabaseUsuarioRepositorio : IUsuarioRepositorio
         }
         finally
         {
-            // O cadastro pode devolver sessão do novo usuário; restaura o admin
-            // para inserir o profile com permissão de administrador.
             _http.AccessToken = tokenAnterior;
         }
 
@@ -95,6 +91,7 @@ public sealed class SupabaseUsuarioRepositorio : IUsuarioRepositorio
 
     public bool Atualizar(long usuarioId, string nome, string? senha, string? senhaHash)
     {
+        // Alterar senha de outro usuário exige o fluxo do Auth, não um PATCH em profiles.
         if (!string.IsNullOrWhiteSpace(senha))
         {
             throw new SupabaseException(
@@ -112,9 +109,9 @@ public sealed class SupabaseUsuarioRepositorio : IUsuarioRepositorio
             && elemento.GetArrayLength() > 0;
     }
 
+    // Remoção lógica; reservas e histórico continuam intactos.
     public bool Remover(long usuarioId)
     {
-        // Remoção lógica: preserva reservas e histórico; o login fica bloqueado.
         var elemento = _http.Enviar(
             HttpMethod.Patch,
             $"rest/v1/profiles?id=eq.{usuarioId}&select=*",

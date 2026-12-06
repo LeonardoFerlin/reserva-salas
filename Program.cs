@@ -6,7 +6,7 @@ using ReservaSalas.Servicos;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-// Diagnóstico de configuração: valida URL/chave sem abrir conexão.
+// Valida a configuração do Supabase sem abrir conexão.
 if (args.Contains("--validar-config", StringComparer.OrdinalIgnoreCase))
 {
     try
@@ -22,14 +22,14 @@ if (args.Contains("--validar-config", StringComparer.OrdinalIgnoreCase))
     return;
 }
 
-// Comando de manutenção: cria o banco a partir de Banco/script.sql.
+// Cria o banco local
 if (args.Length > 0 && args[0].Equals("criar-banco", StringComparison.OrdinalIgnoreCase))
 {
     DbBootstrap.Executar(recriar: args.Contains("--recriar"));
     return;
 }
 
-// Raiz de composição: escolhe SQLite ou Supabase sem mudar as telas.
+// Escolhe a implementação (SQLite ou Supabase) sem que as telas saibam.
 var modo = args.Contains("--nuvem", StringComparer.OrdinalIgnoreCase)
     ? "nuvem"
     : SupabaseOpcoes.Modo();
@@ -66,7 +66,6 @@ if (modo == "nuvem")
 }
 else
 {
-    // A aplicação nunca cria o banco sozinha (RN10).
     if (!File.Exists(Caminhos.ArquivoBanco))
     {
         Console.WriteLine("Banco de dados não encontrado.");
@@ -83,6 +82,7 @@ else
     autenticacao = new AutenticacaoService(usuarios);
 }
 
+// Daqui para baixo, serviços e telas são os mesmos nos dois modos.
 var reservaService = new ReservaService(reservas, salas);
 var usuarioService = new UsuarioService(usuarios, reservas);
 var preferenciasService = new PreferenciasService(Caminhos.ArquivoPreferencias);

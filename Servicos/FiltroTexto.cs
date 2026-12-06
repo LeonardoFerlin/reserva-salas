@@ -3,10 +3,7 @@ using System.Text;
 
 namespace ReservaSalas.Servicos;
 
-/// <summary>
-/// Normalização de texto para busca: remove acentos, converte para minúsculas
-/// e ignora espaços nas pontas. Função pura, sem banco e sem console.
-/// </summary>
+//Normaliza texto para busca: sem acentos, minúsculo e sem espaços nas pontas
 public static class FiltroTexto
 {
     public static string Normalizar(string? texto)
@@ -16,6 +13,7 @@ public static class FiltroTexto
             return string.Empty;
         }
 
+        // FormD separa a letra do acento; os NonSpacingMark são descartados.
         var decomposto = texto.Trim().Normalize(NormalizationForm.FormD);
         var construtor = new StringBuilder(decomposto.Length);
 

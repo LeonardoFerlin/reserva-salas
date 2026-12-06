@@ -2,11 +2,7 @@ using Microsoft.Data.Sqlite;
 
 namespace ReservaSalas.Persistencia;
 
-/// <summary>
-/// Cria o banco a partir de Banco/script.sql e aplica migrações incrementais.
-/// Só executa quando o programa é chamado com o argumento "criar-banco",
-/// respeitando a RN10 (o banco não é criado silenciosamente).
-/// </summary>
+//Cria o banco a partir de Banco/script.sql e aplica as migrações em ordem
 public static class DbBootstrap
 {
     public static void Executar(bool recriar)
@@ -39,10 +35,6 @@ public static class DbBootstrap
         Console.WriteLine("Usuários de teste: ana / 123456  e  bruno / senha123");
     }
 
-    /// <summary>
-    /// Equivalente ao onUpgrade: aplica os scripts de Banco/migracoes em ordem,
-    /// sem apagar tabelas nem perder dados.
-    /// </summary>
     private static void AplicarMigracoes()
     {
         using var con = new SqliteConnection(Conexao.Criar(Caminhos.ArquivoBanco));
@@ -50,7 +42,7 @@ public static class DbBootstrap
 
         var versao = LerVersao(con);
 
-        // Bancos criados antes do versionamento têm user_version = 0.
+        // Bancos antigos não têm user_version; a tabela Usuario identifica a versão 1.
         if (versao == 0 && TabelaExiste(con, "Usuario"))
         {
             versao = 1;
@@ -78,7 +70,7 @@ public static class DbBootstrap
                 continue;
             }
 
-            // Idempotência: se a coluna já existe, apenas avança a versão.
+            // Migração já aplicada manualmente: apenas avança a versão.
             if (numero == 2 && ColunaExiste(con, "Usuario", "Ativo"))
             {
                 DefinirVersao(con, numero);
@@ -142,9 +134,9 @@ public static class DbBootstrap
         return false;
     }
 
+    // O SQLite pode manter os arquivos -wal e -shm ao lado do banco principal.
     private static void ApagarArquivosDoBanco()
     {
-        // O SQLite pode manter os arquivos -wal e -shm ao lado do .db principal.
         foreach (var sufixo in new[] { string.Empty, "-wal", "-shm" })
         {
             var arquivo = Caminhos.ArquivoBanco + sufixo;

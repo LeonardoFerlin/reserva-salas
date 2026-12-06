@@ -2,11 +2,7 @@ using ReservaSalas.Dominio;
 
 namespace ReservaSalas.Dominio;
 
-/// <summary>
-/// Estado de consulta imutável para reservas. Como é um record, o C# gera
-/// <c>with</c>, igualdade estrutural e <c>GetHashCode</c> automaticamente.
-/// A tela guarda a consulta; a lista exibida é sempre derivada dela.
-/// </summary>
+//Filtros da tela de reservas; a lista exibida é sempre derivada daqui
 public record ConsultaReservas(
     string Texto = "",
     StatusReserva? Status = null,

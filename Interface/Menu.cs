@@ -7,12 +7,7 @@ using ReservaSalas.Servicos;
 
 namespace ReservaSalas.Interface;
 
-/// <summary>
-/// Telas do sistema: splash, onboarding, login, menu principal, reservas,
-/// filtros e preferências. Toda entrada é lida com TryParse e as exceções de
-/// negócio são convertidas em mensagens, para o programa não fechar quando o
-/// usuário digita errado.
-/// </summary>
+// Telas do sistema; entradas inválidas viram mensagens em vez de derrubar o programa
 public class Menu
 {
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("pt-BR");
@@ -114,7 +109,7 @@ public class Menu
 
         var login = Console.ReadLine();
 
-        // Entrada encerrada (EOF): não há mais nada a ler, então finaliza.
+        // EOF (entrada redirecionada) encerra o programa sem erro.
         if (login is null)
         {
             _executando = false;
@@ -213,16 +208,13 @@ public class Menu
         }
     }
 
-    /// <summary>
-    /// Carrega salas e reservas em paralelo. É o equivalente console ao
-    /// carregamento paralelo/FutureBuilder da abertura de tela.
-    /// </summary>
     private void MostrarPainel()
     {
         Estilo.Carregando("Carregando painel...");
 
         try
         {
+            // As duas consultas são independentes; o painel espera ambas.
             var salasTask = Task.Run(() => _salas.ListarAtivas().Count);
             var reservasTask = Task.Run(() => _reservas.ListarDoUsuario(UsuarioAtual.UsuarioId).Count);
 
@@ -364,7 +356,6 @@ public class Menu
         var sala = _salas.BuscarPorId(salaId)
             ?? throw new ArgumentException("Sala não encontrada.");
 
-        // Campo dependente: a capacidade da sala escolhida orienta o formulário.
         Console.WriteLine($"Sala {sala.Nome} — capacidade máxima: {sala.Capacidade} participante(s).");
 
         var inicio = EntradaConsole.LerDataHora("Início (dd/MM/aaaa HH:mm): ");
@@ -381,11 +372,11 @@ public class Menu
                     UsuarioAtual.UsuarioId, salaId, inicio, fim, participantes);
                 break;
             }
+            // Falha transitória mantém o formulário e permite reenviar sem redigitar.
             catch (InvalidOperationException ex)
                 when (ex.InnerException is HttpRequestException or TaskCanceledException
                     || ex is SupabaseException { Transitoria: true })
             {
-                // Mantém o formulário aberto: os dados digitados continuam válidos.
                 Estilo.Aviso("Sem conexão com a nuvem. Os dados da reserva foram mantidos.");
                 if (!EntradaConsole.Confirmar("Tentar enviar novamente?", padrao: true))
                 {

@@ -3,11 +3,7 @@ using System.Text.Json;
 
 namespace ReservaSalas.Nuvem;
 
-/// <summary>
-/// Autenticação no Supabase Auth. O login curto do sistema vira um e-mail
-/// sintético (ana -> ana@reserva.local); o JWT resultante é usado nas chamadas
-/// REST e é o que permite ao RLS identificar o usuário (auth.uid()).
-/// </summary>
+//Auth do Supabase; o login curto vira um e-mail sintético e o JWT é usado nas chamadas REST
 public sealed class SupabaseAuth
 {
     private readonly SupabaseHttp _http;
@@ -17,7 +13,6 @@ public sealed class SupabaseAuth
         _http = http;
     }
 
-    /// <summary>Autentica e deixa o AccessToken pronto para as próximas chamadas.</summary>
     public Guid Entrar(string login, string senha)
     {
         ValidarCredenciais(login, senha);
@@ -46,7 +41,6 @@ public sealed class SupabaseAuth
         return Guid.Parse(id);
     }
 
-    /// <summary>Cria o usuário no Supabase Auth e devolve o uuid (auth.users.id).</summary>
     public Guid Cadastrar(string login, string senha)
     {
         ValidarCredenciais(login, senha);
@@ -63,7 +57,6 @@ public sealed class SupabaseAuth
 
         SupabaseHttp.ValidarUuid(id, "id do usuário");
 
-        // Se o projeto permitir login imediato, aproveita a sessão devolvida.
         if (elemento.TryGetProperty("access_token", out var token)
             && token.ValueKind == JsonValueKind.String
             && !string.IsNullOrWhiteSpace(token.GetString()))
@@ -74,6 +67,7 @@ public sealed class SupabaseAuth
         return Guid.Parse(id);
     }
 
+    // O Supabase exige e-mail; o domínio sintético evita pedir isso ao usuário.
     public static string EmailDe(string login) =>
         $"{login.Trim().ToLowerInvariant()}@reserva.local";
 

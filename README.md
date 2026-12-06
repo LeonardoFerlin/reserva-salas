@@ -56,10 +56,10 @@ quanto chamando o `.exe` em `bin/`. Bancos antigos são migrados automaticamente
 ## Como rodar (modo nuvem / Supabase)
 
 1. Crie um projeto no [Supabase](https://supabase.com).
-2. No **SQL Editor**, execute `Banco/supabase/schema.sql`.
-3. Em **Authentication > Users**, crie os usuários com e-mail sintético
-   (`ana@reserva.local`, `bruno@reserva.local`, …) e senha. O schema já vincula
-   automaticamente esses usuários à tabela `profiles` (login = prefixo do
+2. Em **Authentication > Users**, crie os usuários com e-mail sintético
+   (`ana@reserva.local`, `bruno@reserva.local`, …) e senha.
+3. No **SQL Editor**, execute `Banco/supabase/schema.sql`. O trecho final cria
+   os `profiles` dos usuários que já existem no Auth (login = prefixo do
    e-mail; `ana` vira ADMIN).
 4. Copie `.env.example` para `.env` e preencha `SUPABASE_URL` e
    `SUPABASE_ANON_KEY` (Project Settings > API). O `.env` está no `.gitignore`.
@@ -83,7 +83,7 @@ interfaces de `Persistencia/` e `IAutenticacaoService`.
 | Tabela | Papel | Políticas principais |
 |---|---|---|
 | `profiles` | dados públicos do usuário, ligado a `auth.users` por `auth_id uuid` | `SELECT`/`UPDATE` do próprio perfil ou ADMIN; `INSERT`/`DELETE` só ADMIN |
-| `salas` | catálogo compartilhado | leitura para autenticados; escrita só ADMIN |
+| `salas` | catálogo compartilhado | leitura para autenticados |
 | `reservas` | reservas com `tstzrange` + constraint de exclusão (`GiST`) contra sobreposição | dono ou ADMIN; `INSERT` exige `usuario_id = auth.uid()` mapeado |
 
 As policies usam `USING` para **quais linhas podem ser lidas/alteradas** e
@@ -94,6 +94,10 @@ nas policies de `profiles`.
 
 O bucket privado `comprovantes` usa policies de Storage que permitem ao usuário
 acessar apenas a pasta cujo primeiro segmento é o próprio `auth.uid()`.
+
+> A policy de `UPDATE` de `profiles` não restringe colunas: hoje um usuário
+> autenticado pode alterar o próprio `perfil`. Para produção, restrinja por
+> trigger ou por `grant` de colunas.
 
 ### Tratamento de falhas na nuvem
 

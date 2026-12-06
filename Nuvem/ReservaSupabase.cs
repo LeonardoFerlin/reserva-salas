@@ -5,10 +5,7 @@ using ReservaSalas.Persistencia;
 
 namespace ReservaSalas.Nuvem;
 
-/// <summary>
-/// Reservas no Supabase. A sobreposição é garantida pela constraint de exclusão
-/// do Postgres (tstzrange + GiST); a API só precisa tratar o 409 como "ocupado".
-/// </summary>
+//Reservas no Supabase; a sobreposição é barrada pela constraint e chega aqui como 409.
 public sealed class ReservaSupabase : IReservaRepositorio
 {
     private readonly SupabaseHttp _http;
@@ -61,9 +58,9 @@ public sealed class ReservaSupabase : IReservaRepositorio
             var dto = SupabaseHttp.DesserializarLista<ReservaDto>(elemento).FirstOrDefault();
             return dto?.Id;
         }
+        // 409 = constraint de exclusão: o horário já está ocupado.
         catch (SupabaseException ex) when (ex.Status == HttpStatusCode.Conflict)
         {
-            // Constraint de exclusão: horário já ocupado.
             return null;
         }
     }

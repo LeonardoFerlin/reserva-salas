@@ -3,10 +3,7 @@ using ReservaSalas.Persistencia;
 
 namespace ReservaSalas.Servicos;
 
-/// <summary>
-/// Regras de autenticação (RF01). Retorna null para qualquer falha, sem
-/// revelar se o login existe ou se a senha está errada.
-/// </summary>
+//Login local; qualquer falha retorna null, sem revelar se o login existe
 public class AutenticacaoService : IAutenticacaoService
 {
     private readonly IUsuarioRepositorio _usuarios;

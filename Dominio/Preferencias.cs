@@ -1,9 +1,6 @@
 namespace ReservaSalas.Dominio;
 
-/// <summary>
-/// Preferências locais do aplicativo. São persistidas em JSON no perfil do
-/// usuário do Windows (equivalente ao SharedPreferences do Flutter).
-/// </summary>
+//Preferências locais, gravadas em JSON na pasta do usuário
 public sealed class Preferencias
 {
     public bool OnboardingConcluido { get; set; }

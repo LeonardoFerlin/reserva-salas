@@ -1,11 +1,6 @@
 namespace ReservaSalas.Persistencia;
 
-/// <summary>
-/// Centraliza os caminhos usados pela aplicação.
-/// A raiz do projeto é descoberta subindo a partir da pasta do executável
-/// até encontrar o arquivo .csproj, para que o programa funcione tanto com
-/// "dotnet run" quanto chamando o .exe dentro de bin/.
-/// </summary>
+//Caminhos do projeto e dos dados locais
 public static class Caminhos
 {
     public static string RaizProjeto { get; } = LocalizarRaizProjeto();
@@ -27,6 +22,7 @@ public static class Caminhos
 
     public static string ArquivoEnv => Path.GetFullPath(Path.Combine(RaizProjeto, ".env"));
 
+    // Sobe a partir do executável até achar o .csproj; funciona com "dotnet run" e com o .exe em bin/.
     private static string LocalizarRaizProjeto()
     {
         var pasta = new DirectoryInfo(AppContext.BaseDirectory);
