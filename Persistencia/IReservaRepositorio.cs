@@ -24,4 +24,7 @@ public interface IReservaRepositorio
 
     /// <summary>Cancela a reserva PENDENTE do próprio usuário. Retorna false se nada foi alterado (RF07).</summary>
     bool Cancelar(long reservaId, long usuarioId);
+
+    /// <summary>Quantidade de reservas do usuário (usada antes de removê-lo).</summary>
+    int ContarPorUsuario(long usuarioId);
 }

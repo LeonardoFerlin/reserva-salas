@@ -9,4 +9,17 @@ namespace ReservaSalas.Persistencia;
 public interface IUsuarioRepositorio
 {
     Usuario? BuscarPorLogin(string login);
+
+    Usuario? BuscarPorId(long usuarioId);
+
+    List<Usuario> ListarTodos();
+
+    bool LoginExiste(string login);
+
+    long Inserir(string login, string nome, string senhaHash);
+
+    /// <summary>Atualiza nome e, se <paramref name="senhaHash"/> não for nulo, a senha.</summary>
+    bool Atualizar(long usuarioId, string nome, string? senhaHash);
+
+    bool Remover(long usuarioId);
 }

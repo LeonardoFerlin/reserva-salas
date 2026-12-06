@@ -30,6 +30,8 @@ var usuarios = new UsuarioSqlite(conexao);
 
 var autenticacao = new AutenticacaoService(usuarios);
 var reservaService = new ReservaService(reservas, salas);
+var usuarioService = new UsuarioService(usuarios, reservas);
 var sessao = new Sessao();
+var menuUsuarios = new MenuUsuarios(usuarioService, sessao);
 
-new Menu(autenticacao, reservaService, salas, reservas, sessao).Executar();
+new Menu(autenticacao, reservaService, salas, reservas, sessao, menuUsuarios).Executar();

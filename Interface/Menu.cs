@@ -27,6 +27,7 @@ public class Menu
     private readonly ISalaRepositorio _salas;
     private readonly IReservaRepositorio _reservas;
     private readonly Sessao _sessao;
+    private readonly MenuUsuarios _menuUsuarios;
 
     private bool _executando = true;
 
@@ -35,13 +36,15 @@ public class Menu
         ReservaService reservaService,
         ISalaRepositorio salas,
         IReservaRepositorio reservas,
-        Sessao sessao)
+        Sessao sessao,
+        MenuUsuarios menuUsuarios)
     {
         _autenticacao = autenticacao;
         _reservaService = reservaService;
         _salas = salas;
         _reservas = reservas;
         _sessao = sessao;
+        _menuUsuarios = menuUsuarios;
     }
 
     private Usuario UsuarioAtual =>
@@ -116,7 +119,8 @@ public class Menu
         Console.WriteLine("3 - Reservar sala");
         Console.WriteLine("4 - Confirmar reserva pendente");
         Console.WriteLine("5 - Cancelar reserva pendente");
-        Console.WriteLine("6 - Sair (voltar ao login)");
+        Console.WriteLine("6 - Gerenciar clientes");
+        Console.WriteLine("7 - Sair (voltar ao login)");
         Console.Write("Opção: ");
 
         var opcao = Console.ReadLine();
@@ -145,6 +149,9 @@ public class Menu
                 CancelarReserva();
                 break;
             case "6":
+                _menuUsuarios.Executar();
+                break;
+            case "7":
                 Sair();
                 break;
             default:

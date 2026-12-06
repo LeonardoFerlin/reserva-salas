@@ -141,6 +141,18 @@ public class ReservaSqlite : IReservaRepositorio
         return cmd.ExecuteNonQuery() == 1;
     }
 
+    public int ContarPorUsuario(long usuarioId)
+    {
+        using var con = new SqliteConnection(_conexao);
+        con.Open();
+
+        using var cmd = con.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM Reserva WHERE UsuarioId = $usuarioId;";
+        cmd.Parameters.AddWithValue("$usuarioId", usuarioId);
+
+        return (int)(long)cmd.ExecuteScalar()!;
+    }
+
     private static Reserva Mapear(SqliteDataReader reader)
     {
         return new Reserva(
