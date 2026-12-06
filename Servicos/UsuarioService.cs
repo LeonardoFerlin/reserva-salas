@@ -35,7 +35,7 @@ public class UsuarioService
 
         var senhaHash = SenhaHelper.Hash(senha);
 
-        return _usuarios.Inserir(loginNormalizado, nomeValidado, senhaHash);
+        return _usuarios.Inserir(loginNormalizado, nomeValidado, senha, senhaHash);
     }
 
     public IReadOnlyList<Usuario> Listar()
@@ -66,7 +66,7 @@ public class UsuarioService
             senhaHash = SenhaHelper.Hash(novaSenha);
         }
 
-        if (!_usuarios.Atualizar(usuarioId, nomeValidado, senhaHash))
+        if (!_usuarios.Atualizar(usuarioId, nomeValidado, novaSenha, senhaHash))
         {
             throw new InvalidOperationException("Não foi possível atualizar o cliente.");
         }
@@ -75,8 +75,8 @@ public class UsuarioService
     }
 
     /// <summary>
-    /// Remove um cliente. Impede remover o próprio usuário logado e clientes
-    /// com reservas (a FK de Reserva bloquearia o DELETE).
+    /// Remove um cliente (logicamente). Impede remover o próprio usuário
+    /// logado e clientes com reservas.
     /// </summary>
     public bool Remover(long usuarioId, long usuarioLogadoId)
     {
@@ -96,7 +96,15 @@ public class UsuarioService
                 $"O cliente {alvo.Nome} possui {quantidadeReservas} reserva(s). Cancele-as antes de removê-lo.");
         }
 
-        return _usuarios.Remover(usuarioId);
+        // A desativação é atômica no repositório: se surgir uma reserva entre
+        // a contagem acima e o UPDATE, o próprio banco impede a remoção.
+        if (!_usuarios.Remover(usuarioId))
+        {
+            throw new InvalidOperationException(
+                "Não foi possível remover o cliente: ele pode ter recebido uma reserva agora há pouco.");
+        }
+
+        return true;
     }
 
     private static string ValidarLogin(string login)

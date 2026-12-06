@@ -15,7 +15,8 @@ public static class Conexao
         {
             DataSource = Path.GetFullPath(arquivo),
             Mode = SqliteOpenMode.ReadWrite,
-            ForeignKeys = true
+            ForeignKeys = true,
+            DefaultTimeout = 5
         };
 
         return builder.ToString();
@@ -30,7 +31,8 @@ public static class Conexao
         {
             DataSource = Path.GetFullPath(arquivo),
             Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true
+            ForeignKeys = true,
+            DefaultTimeout = 5
         };
 
         return builder.ToString();

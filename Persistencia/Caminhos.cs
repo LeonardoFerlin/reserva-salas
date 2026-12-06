@@ -8,13 +8,24 @@ namespace ReservaSalas.Persistencia;
 /// </summary>
 public static class Caminhos
 {
-    private static readonly string RaizProjeto = LocalizarRaizProjeto();
+    public static string RaizProjeto { get; } = LocalizarRaizProjeto();
 
     public static string PastaBanco => Path.GetFullPath(Path.Combine(RaizProjeto, "Banco"));
 
     public static string ArquivoBanco => Path.GetFullPath(Path.Combine(PastaBanco, "reservas.db"));
 
     public static string ArquivoScript => Path.GetFullPath(Path.Combine(PastaBanco, "script.sql"));
+
+    public static string PastaMigracoes => Path.GetFullPath(Path.Combine(PastaBanco, "migracoes"));
+
+    public static string PastaDados =>
+        Path.GetFullPath(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "ReservaSalas"));
+
+    public static string ArquivoPreferencias => Path.GetFullPath(Path.Combine(PastaDados, "preferencias.json"));
+
+    public static string ArquivoEnv => Path.GetFullPath(Path.Combine(RaizProjeto, ".env"));
 
     private static string LocalizarRaizProjeto()
     {

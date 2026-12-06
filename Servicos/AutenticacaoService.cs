@@ -7,7 +7,7 @@ namespace ReservaSalas.Servicos;
 /// Regras de autenticação (RF01). Retorna null para qualquer falha, sem
 /// revelar se o login existe ou se a senha está errada.
 /// </summary>
-public class AutenticacaoService
+public class AutenticacaoService : IAutenticacaoService
 {
     private readonly IUsuarioRepositorio _usuarios;
 

@@ -24,9 +24,10 @@ public class UsuarioSqlite : IUsuarioRepositorio
 
         using var cmd = con.CreateCommand();
         cmd.CommandText = """
-            SELECT UsuarioId, Login, Nome, SenhaHash
+            SELECT UsuarioId, Login, Nome, SenhaHash, Ativo
             FROM Usuario
-            WHERE Login = $login;
+            WHERE Login = $login
+              AND Ativo = 1;
             """;
         cmd.Parameters.AddWithValue("$login", login);
 
@@ -42,9 +43,10 @@ public class UsuarioSqlite : IUsuarioRepositorio
 
         using var cmd = con.CreateCommand();
         cmd.CommandText = """
-            SELECT UsuarioId, Login, Nome, SenhaHash
+            SELECT UsuarioId, Login, Nome, SenhaHash, Ativo
             FROM Usuario
-            WHERE UsuarioId = $usuarioId;
+            WHERE UsuarioId = $usuarioId
+              AND Ativo = 1;
             """;
         cmd.Parameters.AddWithValue("$usuarioId", usuarioId);
 
@@ -62,8 +64,9 @@ public class UsuarioSqlite : IUsuarioRepositorio
 
         using var cmd = con.CreateCommand();
         cmd.CommandText = """
-            SELECT UsuarioId, Login, Nome, SenhaHash
+            SELECT UsuarioId, Login, Nome, SenhaHash, Ativo
             FROM Usuario
+            WHERE Ativo = 1
             ORDER BY Nome COLLATE NOCASE;
             """;
 
@@ -85,6 +88,7 @@ public class UsuarioSqlite : IUsuarioRepositorio
         con.Open();
 
         using var cmd = con.CreateCommand();
+        // Inclui inativos: o login não deve ser reutilizado por outro cliente.
         cmd.CommandText = "SELECT COUNT(*) FROM Usuario WHERE Login = $login;";
         cmd.Parameters.AddWithValue("$login", login);
 
@@ -93,7 +97,7 @@ public class UsuarioSqlite : IUsuarioRepositorio
         return total > 0;
     }
 
-    public long Inserir(string login, string nome, string senhaHash)
+    public long Inserir(string login, string nome, string senha, string senhaHash)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(login);
         ArgumentException.ThrowIfNullOrWhiteSpace(nome);
@@ -104,8 +108,8 @@ public class UsuarioSqlite : IUsuarioRepositorio
 
         using var cmd = con.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO Usuario (Login, Nome, SenhaHash)
-            VALUES ($login, $nome, $senhaHash)
+            INSERT INTO Usuario (Login, Nome, SenhaHash, Ativo)
+            VALUES ($login, $nome, $senhaHash, 1)
             RETURNING UsuarioId;
             """;
         cmd.Parameters.AddWithValue("$login", login);
@@ -123,7 +127,7 @@ public class UsuarioSqlite : IUsuarioRepositorio
         }
     }
 
-    public bool Atualizar(long usuarioId, string nome, string? senhaHash)
+    public bool Atualizar(long usuarioId, string nome, string? senha, string? senhaHash)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nome);
 
@@ -135,7 +139,8 @@ public class UsuarioSqlite : IUsuarioRepositorio
             UPDATE Usuario
             SET Nome = $nome,
                 SenhaHash = COALESCE($senhaHash, SenhaHash)
-            WHERE UsuarioId = $usuarioId;
+            WHERE UsuarioId = $usuarioId
+              AND Ativo = 1;
             """;
         cmd.Parameters.AddWithValue("$nome", nome);
         cmd.Parameters.AddWithValue("$senhaHash", (object?)senhaHash ?? DBNull.Value);
@@ -150,7 +155,16 @@ public class UsuarioSqlite : IUsuarioRepositorio
         con.Open();
 
         using var cmd = con.CreateCommand();
-        cmd.CommandText = "DELETE FROM Usuario WHERE UsuarioId = $usuarioId;";
+        // Uma única instrução atômica: só desativa se não houver reservas.
+        cmd.CommandText = """
+            UPDATE Usuario
+            SET Ativo = 0
+            WHERE UsuarioId = $usuarioId
+              AND Ativo = 1
+              AND NOT EXISTS (
+                  SELECT 1 FROM Reserva WHERE UsuarioId = $usuarioId
+              );
+            """;
         cmd.Parameters.AddWithValue("$usuarioId", usuarioId);
 
         return cmd.ExecuteNonQuery() == 1;
@@ -162,6 +176,7 @@ public class UsuarioSqlite : IUsuarioRepositorio
             reader.GetInt64(0),
             reader.GetString(1),
             reader.GetString(2),
-            reader.GetString(3));
+            reader.GetString(3),
+            reader.GetBoolean(4));
     }
 }

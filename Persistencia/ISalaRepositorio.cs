@@ -9,5 +9,8 @@ public interface ISalaRepositorio
 {
     List<Sala> ListarAtivas();
 
+    /// <summary>Todas as salas, inclusive inativas (usada para nomes e detalhes).</summary>
+    List<Sala> ListarTodas();
+
     Sala? BuscarPorId(long salaId);
 }

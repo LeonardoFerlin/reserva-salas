@@ -12,11 +12,13 @@ public class MenuUsuarios
 {
     private readonly UsuarioService _usuarios;
     private readonly Sessao _sessao;
+    private readonly AppState _estado;
 
-    public MenuUsuarios(UsuarioService usuarios, Sessao sessao)
+    public MenuUsuarios(UsuarioService usuarios, Sessao sessao, AppState estado)
     {
         _usuarios = usuarios;
         _sessao = sessao;
+        _estado = estado;
     }
 
     public void Executar()
@@ -85,6 +87,8 @@ public class MenuUsuarios
 
         var usuarioId = _usuarios.Cadastrar(login, nome, senha);
 
+        _estado.NotificarAtualizacao();
+
         Console.WriteLine();
         Console.WriteLine($"Cliente cadastrado com sucesso (Id {usuarioId}).");
         EntradaConsole.Pausar();
@@ -92,7 +96,11 @@ public class MenuUsuarios
 
     private void Listar()
     {
-        var usuarios = _usuarios.Listar();
+        var termo = EntradaConsole.LerTextoOpcional("Filtrar por nome/login (Enter = todos): ");
+        var usuarios = _usuarios.Listar()
+            .Where(usuario => FiltroTexto.Contem(usuario.Nome, termo)
+                || FiltroTexto.Contem(usuario.Login, termo))
+            .ToList();
 
         Console.WriteLine();
         Console.WriteLine("--- Clientes cadastrados ---");
@@ -141,9 +149,20 @@ public class MenuUsuarios
             ?? throw new ArgumentException("Cliente não encontrado.");
 
         Console.WriteLine($"Editando {atual.Login} — deixe em branco para manter o valor atual.");
+        Console.WriteLine("Digite 0 em um campo para cancelar a edição.");
 
         var nome = EntradaConsole.LerTextoComPadrao($"Nome [{atual.Nome}]: ", atual.Nome);
         var novaSenha = EntradaConsole.LerSenha("Nova senha (Enter para manter): ");
+
+        if (nome == "0" || novaSenha == "0")
+        {
+            if (EntradaConsole.Confirmar("Descartar as alterações?", padrao: true))
+            {
+                Console.WriteLine("Edição cancelada.");
+                EntradaConsole.Pausar();
+                return;
+            }
+        }
 
         if (!string.IsNullOrWhiteSpace(novaSenha))
         {
@@ -157,6 +176,8 @@ public class MenuUsuarios
 
         var atualizado = _usuarios.Atualizar(usuarioId, nome, novaSenha);
         var trocouSenha = string.IsNullOrWhiteSpace(novaSenha) ? "não" : "sim";
+
+        _estado.NotificarAtualizacao();
 
         Console.WriteLine();
         Console.WriteLine($"Cliente {atualizado.Login} atualizado. Senha alterada: {trocouSenha}.");
@@ -202,6 +223,8 @@ public class MenuUsuarios
         }
 
         _usuarios.Remover(usuarioId, usuarioAtual.UsuarioId);
+
+        _estado.NotificarAtualizacao();
 
         Console.WriteLine($"Cliente {alvo.Login} removido.");
         EntradaConsole.Pausar();

@@ -41,6 +41,30 @@ public class SalaSqlite : ISalaRepositorio
         return salas;
     }
 
+    public List<Sala> ListarTodas()
+    {
+        var salas = new List<Sala>();
+
+        using var con = new SqliteConnection(_conexao);
+        con.Open();
+
+        using var cmd = con.CreateCommand();
+        cmd.CommandText = """
+            SELECT SalaId, Nome, Capacidade, Localizacao, ValorHoraCentavos, Ativa
+            FROM Sala
+            ORDER BY Nome;
+            """;
+
+        using var reader = cmd.ExecuteReader();
+
+        while (reader.Read())
+        {
+            salas.Add(Mapear(reader));
+        }
+
+        return salas;
+    }
+
     public Sala? BuscarPorId(long salaId)
     {
         using var con = new SqliteConnection(_conexao);

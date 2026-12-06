@@ -13,6 +13,12 @@ public interface IReservaRepositorio
     /// <summary>Reservas PENDENTE do usuário informado (RF05).</summary>
     List<Reserva> ListarPendentesDoUsuario(long usuarioId);
 
+    /// <summary>Todas as reservas do usuário, em qualquer status, em ordem de início.</summary>
+    List<Reserva> ListarDoUsuario(long usuarioId);
+
+    /// <summary>Busca uma reserva pelo id, sem restringir o dono (a tela valida).</summary>
+    Reserva? BuscarPorId(long reservaId);
+
     /// <summary>
     /// Insere uma reserva PENDENTE somente se não houver sobreposição na mesma sala.
     /// Retorna o ReservaId gerado ou null quando o horário está ocupado (RF04).

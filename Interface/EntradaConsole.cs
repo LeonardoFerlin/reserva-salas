@@ -42,6 +42,29 @@ public static class EntradaConsole
         return string.IsNullOrWhiteSpace(texto) ? padrao : texto.Trim();
     }
 
+    /// <summary>Lê um texto opcional: Enter (ou EOF) devolve null.</summary>
+    public static string? LerTextoOpcional(string rotulo)
+    {
+        Console.Write(rotulo);
+        var texto = Console.ReadLine();
+
+        return string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+    }
+
+    public static bool Confirmar(string rotulo, bool padrao = false)
+    {
+        var sufixo = padrao ? "[S/n]" : "[s/N]";
+        Console.Write($"{rotulo} {sufixo}: ");
+        var resposta = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(resposta))
+        {
+            return padrao;
+        }
+
+        return resposta.Trim().StartsWith("s", StringComparison.OrdinalIgnoreCase);
+    }
+
     public static long LerLong(string rotulo)
     {
         Console.Write(rotulo);
@@ -68,10 +91,112 @@ public static class EntradaConsole
         return valor;
     }
 
+    public static long? LerLongOpcional(string rotulo)
+    {
+        Console.Write(rotulo);
+        var texto = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            return null;
+        }
+
+        if (!long.TryParse(texto, out var valor))
+        {
+            throw new ArgumentException("Número inválido.");
+        }
+
+        return valor;
+    }
+
+    public static int? LerInteiroOpcional(string rotulo)
+    {
+        Console.Write(rotulo);
+        var texto = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            return null;
+        }
+
+        if (!int.TryParse(texto, out var valor))
+        {
+            throw new ArgumentException("Número inválido.");
+        }
+
+        return valor;
+    }
+
+    public static decimal? LerDecimalOpcional(string rotulo)
+    {
+        Console.Write(rotulo);
+        var texto = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            return null;
+        }
+
+        if (decimal.TryParse(texto, NumberStyles.Number, Cultura, out var valor)
+            || decimal.TryParse(texto, NumberStyles.Number, CultureInfo.InvariantCulture, out valor))
+        {
+            return valor;
+        }
+
+        throw new ArgumentException("Valor inválido.");
+    }
+
     public static DateTime LerDataHora(string rotulo)
     {
         Console.Write(rotulo);
         var texto = Console.ReadLine();
+
+        if (!DateTime.TryParseExact(texto, FormatosData, Cultura, DateTimeStyles.None, out var data))
+        {
+            throw new ArgumentException(
+                "Data/hora inválida. Use dd/MM/aaaa HH:mm (ex.: 20/12/2026 14:00).");
+        }
+
+        return data;
+    }
+
+    public static DateTime? LerDataHoraOpcional(string rotulo)
+    {
+        Console.Write(rotulo);
+        var texto = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            return null;
+        }
+
+        if (!DateTime.TryParseExact(texto, FormatosData, Cultura, DateTimeStyles.None, out var data))
+        {
+            throw new ArgumentException(
+                "Data/hora inválida. Use dd/MM/aaaa HH:mm (ex.: 20/12/2026 14:00).");
+        }
+
+        return data;
+    }
+
+    /// <summary>
+    /// Enter mantém o valor atual; "0" limpa o filtro; qualquer outro texto
+    /// é interpretado como data/hora.
+    /// </summary>
+    public static DateTime? LerDataHoraOuManter(string rotulo, DateTime? atual)
+    {
+        Console.Write(rotulo);
+        var texto = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            return atual;
+        }
+
+        if (texto.Trim() == "0")
+        {
+            return null;
+        }
 
         if (!DateTime.TryParseExact(texto, FormatosData, Cultura, DateTimeStyles.None, out var data))
         {

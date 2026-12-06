@@ -4,6 +4,7 @@
 -- ============================================================
 
 PRAGMA foreign_keys = ON;
+PRAGMA journal_mode = WAL;
 
 -- ------------------------------------------------------------
 -- Usuario: quem se autentica. A senha é guardada como hash SHA-256.
@@ -12,7 +13,8 @@ CREATE TABLE Usuario (
     UsuarioId INTEGER PRIMARY KEY,
     Login     TEXT    NOT NULL UNIQUE,
     Nome      TEXT    NOT NULL,
-    SenhaHash TEXT    NOT NULL
+    SenhaHash TEXT    NOT NULL,
+    Ativo     INTEGER NOT NULL DEFAULT 1 CHECK (Ativo IN (0, 1))
 ) STRICT;
 
 -- ------------------------------------------------------------
@@ -75,3 +77,6 @@ INSERT INTO Reserva (SalaId, UsuarioId, Inicio, Fim, Participantes, Status, Cria
     (1, 1, date('now', '+1 day') || ' 14:00:00', date('now', '+1 day') || ' 15:00:00', 2, 'PENDENTE',   datetime('now')),
     (2, 1, date('now', '+1 day') || ' 10:00:00', date('now', '+1 day') || ' 11:30:00', 6, 'PENDENTE',   datetime('now')),
     (3, 2, date('now', '+2 days') || ' 08:00:00', date('now', '+2 days') || ' 09:00:00', 4, 'CONFIRMADA', datetime('now'));
+
+-- Versão do schema, usada pelo DbBootstrap para aplicar migrações futuras.
+PRAGMA user_version = 2;

@@ -74,6 +74,50 @@ public class ReservaSqlite : IReservaRepositorio
         return reservas;
     }
 
+    public List<Reserva> ListarDoUsuario(long usuarioId)
+    {
+        var reservas = new List<Reserva>();
+
+        using var con = new SqliteConnection(_conexao);
+        con.Open();
+
+        using var cmd = con.CreateCommand();
+        cmd.CommandText = """
+            SELECT ReservaId, SalaId, UsuarioId, Inicio, Fim, Participantes, Status, CriadaEm
+            FROM Reserva
+            WHERE UsuarioId = $usuarioId
+            ORDER BY Inicio;
+            """;
+        cmd.Parameters.AddWithValue("$usuarioId", usuarioId);
+
+        using var reader = cmd.ExecuteReader();
+
+        while (reader.Read())
+        {
+            reservas.Add(Mapear(reader));
+        }
+
+        return reservas;
+    }
+
+    public Reserva? BuscarPorId(long reservaId)
+    {
+        using var con = new SqliteConnection(_conexao);
+        con.Open();
+
+        using var cmd = con.CreateCommand();
+        cmd.CommandText = """
+            SELECT ReservaId, SalaId, UsuarioId, Inicio, Fim, Participantes, Status, CriadaEm
+            FROM Reserva
+            WHERE ReservaId = $reservaId;
+            """;
+        cmd.Parameters.AddWithValue("$reservaId", reservaId);
+
+        using var reader = cmd.ExecuteReader();
+
+        return reader.Read() ? Mapear(reader) : null;
+    }
+
     public long? Inserir(long salaId, long usuarioId, DateTime inicio, DateTime fim, int participantes)
     {
         using var con = new SqliteConnection(_conexao);

@@ -11,6 +11,8 @@ public class ReservaService
 {
     private readonly IReservaRepositorio _reservas;
     private readonly ISalaRepositorio _salas;
+    private readonly object _travaEnvio = new();
+    private (long UsuarioId, long SalaId, DateTime Inicio, DateTime Fim, int Participantes, DateTime Quando)? _ultimoEnvio;
 
     public ReservaService(IReservaRepositorio reservas, ISalaRepositorio salas)
     {
@@ -20,6 +22,26 @@ public class ReservaService
 
     public long Reservar(long usuarioId, long salaId, DateTime inicio, DateTime fim, int participantes)
     {
+        // Prevenção de duplo envio: dois pedidos idênticos em sequência (duplo
+        // clique/Enter) não podem virar duas reservas. Na nuvem, a constraint de
+        // exclusão do Postgres é a segunda barreira.
+        lock (_travaEnvio)
+        {
+            var agora = DateTime.UtcNow;
+
+            if (_ultimoEnvio is { } ultimo
+                && agora - ultimo.Quando < TimeSpan.FromSeconds(5)
+                && ultimo.UsuarioId == usuarioId
+                && ultimo.SalaId == salaId
+                && ultimo.Inicio == inicio
+                && ultimo.Fim == fim
+                && ultimo.Participantes == participantes)
+            {
+                throw new InvalidOperationException(
+                    "Este mesmo pedido já foi registrado agora há pouco. Aguarde alguns segundos para evitar uma reserva duplicada.");
+            }
+        }
+
         if (inicio >= fim)
         {
             throw new ArgumentException("O início deve ser anterior ao fim.");
@@ -58,6 +80,11 @@ public class ReservaService
         if (reservaId is null)
         {
             throw new InvalidOperationException("Horário indisponível: já existe reserva nesse período.");
+        }
+
+        lock (_travaEnvio)
+        {
+            _ultimoEnvio = (usuarioId, salaId, inicio, fim, participantes, DateTime.UtcNow);
         }
 
         return reservaId.Value;
