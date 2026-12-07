@@ -197,21 +197,21 @@ acessar apenas a pasta cujo primeiro segmento é o próprio `auth.uid()`.
 
 ## Roteiro de testes
 
-- [ ] Login com senha correta e incorreta
-- [ ] Listar salas (a sala inativa "Fênix" não aparece)
-- [ ] Filtrar salas por capacidade, nome/local e valor máximo
-- [ ] Listar horários da Sala Aurora (mostra "Ocupado" e "Sua reserva")
-- [ ] Reservar horário livre
-- [ ] Reservar horário sobreposto (deve recusar)
-- [ ] Reservar com horário no passado (deve recusar)
-- [ ] Reservar com participantes acima da capacidade (deve recusar)
-- [ ] Confirmar a própria reserva pendente
-- [ ] Tentar confirmar reserva de outro usuário (deve falhar)
-- [ ] Cancelar reserva pendente
-- [ ] "Minhas reservas" com filtro de texto, status, sala e período
-- [ ] Favoritar sala e alterar formato de data/itens por página
-- [ ] Cadastrar, editar, listar e remover cliente (remoção lógica)
-- [ ] Sair e entrar com outro usuário
+- [X] Login com senha correta e incorreta
+- [X] Listar salas (a sala inativa "Fênix" não aparece)
+- [X] Filtrar salas por capacidade, nome/local e valor máximo
+- [X] Listar horários da Sala Aurora (mostra "Ocupado" e "Sua reserva")
+- [X] Reservar horário livre
+- [X] Reservar horário sobreposto (deve recusar)
+- [X] Reservar com horário no passado (deve recusar)
+- [X] Reservar com participantes acima da capacidade (deve recusar)
+- [X] Confirmar a própria reserva pendente
+- [X] Tentar confirmar reserva de outro usuário (deve falhar)
+- [X] Cancelar reserva pendente
+- [X] "Minhas reservas" com filtro de texto, status, sala e período
+- [X] Favoritar sala e alterar formato de data/itens por página
+- [X] Cadastrar, editar, listar e remover cliente (remoção lógica)
+- [X] Sair e entrar com outro usuário
 - [ ] Migrar um banco versão 1 para a versão 2 sem perder dados
 - [ ] `--validar-config` recusa chave `service_role`
 - [ ] (Com projeto Supabase) login, listagem e reserva em modo nuvem

@@ -41,8 +41,8 @@ CREATE INDEX idx_reserva_sala_inicio ON Reserva (SalaId, Inicio);
 
 -- Dados de exemplo: ana / 123456 e bruno / senha123.
 INSERT INTO Usuario (Login, Nome, SenhaHash) VALUES
-    ('ana',   'Ana Souza',  '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
-    ('bruno', 'Bruno Lima', '55A5E9E78207B4DF8699D60886FA070079463547B095D1A05BC719BB4E6CD251');
+    ('ana',   'Ana',  '8D969EEF6ECAD3C29A3A629280E686CF0C3F5D5A86AFF3CA12020C923ADC6C92'),
+    ('bruno', 'Bruno', '55A5E9E78207B4DF8699D60886FA070079463547B095D1A05BC719BB4E6CD251');
 
 INSERT INTO Sala (Nome, Capacidade, Localizacao, ValorHoraCentavos, Ativa) VALUES
     ('Sala Aurora',    4,  '1º andar - Ala Norte', 5000,  1),
